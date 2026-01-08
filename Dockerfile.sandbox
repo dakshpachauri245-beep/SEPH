@@ -1,0 +1,30 @@
+# Lightweight Python image
+FROM python:3.10-slim
+
+# Set strict resource limits environment hints (enforcement happens at runtime)
+ENV OMP_NUM_THREADS=1
+ENV MKL_NUM_THREADS=1
+
+# Install system dependencies for matplotlib/pandas
+RUN apt-get update && apt-get install -y \
+    libfreetype6-dev \
+    libpng-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Data Science libraries (NO TORCH)
+# Limit versions to stable ones
+RUN pip install --no-cache-dir \
+    numpy \
+    pandas \
+    matplotlib \
+    openpyxl \
+    scipy \
+    seaborn
+
+# Create a dedicated non-root user for security
+RUN useradd -m -r -u 1000 sandbox_user
+USER sandbox_user
+WORKDIR /home/sandbox_user
+
+# The container will run indefinitely, waiting for exec commands
+CMD ["tail", "-f", "/dev/null"]

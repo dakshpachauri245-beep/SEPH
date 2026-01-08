@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Search Engine - API Testing Interface</title>
+    <style>
+        :root {
+            --bg: #ffffff;
+            --text: #202124;
+            --muted: #5f6368;
+            --link: #1a73e8;
+            --border: #dadce0;
+            --success: #34a853;
+            --warning: #fbbc05;
+            --error: #ea4335;
+            --primary: #4285f4;
+            --secondary: #f8f9fa;
+            --code-bg: #f5f5f5;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .header h1 {
+            margin: 0;
+            color: var(--primary);
+            font-size: 2.5rem;
+            font-weight: 300;
+        }
+
+        .header p {
+            margin: 10px 0 0 0;
+            color: var(--muted);
+            font-size: 1.1rem;
+        }
+
+        .sections {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 1200px) {
+            .sections {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+
+        .section {
+            background: var(--secondary);
+            border-radius: 12px;
+            padding: 25px;
+            border: 1px solid var(--border);
+        }
+
+        .section h2 {
+            margin: 0 0 20px 0;
+            color: var(--primary);
+            font-size: 1.3rem;
+            font-weight: 500;
+        }
+
+        .search-form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .search-input {
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s;
+            font-family: inherit;
+        }
+
+        .search-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(66, 133, 244, 0.2);
+        }
+
+        .code-editor {
+            width: 100%;
+            min-height: 200px;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 13px;
+            line-height: 1.5;
+            background: var(--code-bg);
+            resize: vertical;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .code-editor:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(66, 133, 244, 0.2);
+        }
+
+        .search-button {
+            padding: 12px 24px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .search-button:hover {
+            background: #3367d6;
+        }
+
+        .search-button:disabled {
+            background: var(--muted);
+            cursor: not-allowed;
+        }
+
+        .example-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .example-btn {
+            padding: 6px 12px;
+            background: white;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .example-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .status {
+            margin-bottom: 15px;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .status.loading {
+            background: #e3f2fd;
+            color: #1976d2;
+            border: 1px solid #bbdefb;
+        }
+
+        .status.success {
+            background: #e8f5e8;
+            color: #2e7d32;
+            border: 1px solid #c8e6c9;
+        }
+
+        .status.error {
+            background: #ffebee;
+            color: #c62828;
+            border: 1px solid #ffcdd2;
+        }
+
+        .results {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .result-item {
+            padding: 14px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-title {
+            font-size: 15px;
+            font-weight: 500;
+            margin: 0 0 4px 0;
+        }
+
+        .result-title a {
+            color: var(--link);
+            text-decoration: none;
+        }
+
+        .result-title a:hover {
+            text-decoration: underline;
+        }
+
+        .result-url {
+            font-size: 13px;
+            color: #006621;
+            margin-bottom: 4px;
+            word-break: break-all;
+        }
+
+        .result-snippet {
+            font-size: 13px;
+            color: var(--text);
+            line-height: 1.5;
+        }
+
+        .code-output {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 13px;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .code-output.error {
+            color: #f48771;
+        }
+
+        .emotion-result {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            border: 1px solid var(--border);
+        }
+
+        .emotion-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .emotion-icon {
+            font-size: 1.8rem;
+        }
+
+        .emotion-details h3 {
+            margin: 0 0 4px 0;
+            color: var(--text);
+            font-size: 1.1rem;
+        }
+
+        .emotion-details p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 30px 20px;
+            color: var(--muted);
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .footer a {
+            color: var(--link);
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 AI Search Engine - API Testing Interface</h1>
+            <p>Test all endpoints: Search, Emotion Classification, and Python Execution</p>
+        </div>
+
+        <div class="sections">
+            <!-- Section 1: DuckDuckGo Search -->
+            <div class="section">
+                <h2>🔍 Search</h2>
+                <form id="search-form" class="search-form" autocomplete="off">
+                    <input id="search-input" class="search-input" type="text" placeholder="Search DuckDuckGo..."
+                        required />
+                    <button id="search-button" class="search-button" type="submit">
+                        Search
+                    </button>
+                </form>
+                <div id="search-status" class="status" style="display: none;"></div>
+                <div id="search-results" class="results"></div>
+            </div>
+
+            <!-- Section 2: Emotion Classification -->
+            <div class="section">
+                <h2>🧠 Emotion Classifier</h2>
+                <form id="classify-form" class="search-form" autocomplete="off">
+                    <input id="classify-input" class="search-input" type="text" placeholder="Enter text to analyze..."
+                        required />
+                    <button id="classify-button" class="search-button" type="submit">
+                        Analyze
+                    </button>
+                </form>
+                <div id="classify-status" class="status" style="display: none;"></div>
+                <div id="classify-results" class="results"></div>
+            </div>
+
+            <!-- Section 3: Python Execution -->
+            <div class="section">
+                <h2>⚡ Python Executor</h2>
+                <div class="example-buttons">
+                    <button class="example-btn" onclick="loadExample('hello')">Hello World</button>
+                    <button class="example-btn" onclick="loadExample('fibonacci')">Fibonacci</button>
+                    <button class="example-btn" onclick="loadExample('sort')">Bubble Sort</button>
+                    <button class="example-btn" onclick="loadExample('prime')">Prime Check</button>
+                    <button class="example-btn" onclick="loadExample('fileGen')">File Gen</button>
+                </div>
+                <form id="execute-form" class="search-form" autocomplete="off">
+                    <textarea id="code-input" class="code-editor"
+                        placeholder="# Enter Python code here&#10;print('Hello, World!')" required></textarea>
+                    <button id="execute-button" class="search-button" type="submit">
+                        Execute Code
+                    </button>
+                </form>
+                <div id="execute-status" class="status" style="display: none;"></div>
+                <div id="execute-results" class="results"></div>
+            </div>
+
+            <!-- Section 4: AI Humanizer -->
+            <div class="section">
+                <h2>✨ AI Humanizer</h2>
+                <p style="margin-bottom: 15px; color: var(--muted); font-size: 14px;">Rewrite AI-generated text to be
+                    more human-like using T5.</p>
+                <form id="humanize-form" class="search-form" autocomplete="off">
+                    <textarea id="humanize-input" class="search-input" rows="4" placeholder="Paste AI text here..."
+                        required
+                        style="width: 100%; min-height: 100px; padding: 10px; margin-bottom: 10px; font-family: inherit;"></textarea>
+
+                    <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                        <input type="text" id="humanize-style" placeholder="Style (e.g. natural, friendly)"
+                            value="more natural and engaging"
+                            style="flex:1; padding: 8px; border: 1px solid #ddd; border-radius: 6px;">
+                        <button id="humanize-button" class="search-button" type="submit"
+                            style="width: auto; white-space: nowrap;">
+                            Rewrite Text
+                        </button>
+                    </div>
+                </form>
+                <div id="humanize-status" class="status" style="display: none;"></div>
+                <div id="humanize-results" class="results" style="display: none;"></div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>
+                <strong>API Endpoints:</strong>
+                <a href="/search?q=test" target="_blank">/search</a> |
+                <a href="/classify?text=test" target="_blank">/classify</a> |
+                <a href="/api/docs" target="_blank">/execute</a> |
+                <a href="/status" target="_blank">/status</a>
+            </p>
+            <p style="margin-top: 10px; font-size: 12px;">
+                Ready for deployment to Koyeb • Backend: index.py • Frontend: test_ui.html
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Example code snippets
+        const examples = {
+            hello: `# Simple Hello World
+print("Hello, World!")
+print("Python execution is working!")`,
+
+            fibonacci: `# Fibonacci sequence generator
+def fibonacci(n):
+    fib = [0, 1]
+    for i in range(2, n):
+        fib.append(fib[i-1] + fib[i-2])
+    return fib
+
+result = fibonacci(10)
+print("First 10 Fibonacci numbers:")
+print(result)`,
+
+            sort: `# Bubble sort algorithm
+def bubble_sort(arr):
+    n = len(arr)
+    for i in range(n):
+        for j in range(0, n-i-1):
+            if arr[j] > arr[j+1]:
+                arr[j], arr[j+1] = arr[j+1], arr[j]
+    return arr
+
+numbers = [64, 34, 25, 12, 22, 11, 90]
+print("Original array:", numbers)
+sorted_arr = bubble_sort(numbers.copy())
+print("Sorted array:", sorted_arr)`,
+
+            prime: `# Prime number checker
+def is_prime(n):
+    if n < 2:
+        return False
+    for i in range(2, int(n**0.5) + 1):
+        if n % i == 0:
+            return False
+    return True
+
+# Check numbers from 1 to 20
+print("Prime numbers from 1 to 20:")
+primes = [num for num in range(1, 21) if is_prime(num)]
+print(primes)`,
+
+            fileGen: `# File Generation Example
+content = "This is a text file generated by the AI Search Engine.\\nIt demonstrates the download capability."
+# save_file is quite simply: save_file(filename, content)
+filepath = save_file("generated_result.txt", content)
+print(f"File created at: {filepath}")
+print("Look below for the green download button!")`
+        };
+
+        function loadExample(exampleName) {
+            const codeInput = document.getElementById('code-input');
+            codeInput.value = examples[exampleName];
+        }
+
+        // Search functionality
+        const searchForm = document.getElementById('search-form');
+        const searchInput = document.getElementById('search-input');
+        const searchButton = document.getElementById('search-button');
+        const searchStatus = document.getElementById('search-status');
+        const searchResults = document.getElementById('search-results');
+
+        // Classification functionality
+        const classifyForm = document.getElementById('classify-form');
+        const classifyInput = document.getElementById('classify-input');
+        const classifyButton = document.getElementById('classify-button');
+        const classifyStatus = document.getElementById('classify-status');
+        const classifyResults = document.getElementById('classify-results');
+
+        // Execution functionality
+        const executeForm = document.getElementById('execute-form');
+        const codeInput = document.getElementById('code-input');
+        const executeButton = document.getElementById('execute-button');
+        const executeStatus = document.getElementById('execute-status');
+        const executeResults = document.getElementById('execute-results');
+
+        function setStatus(element, text, type = '') {
+            element.textContent = text;
+            element.className = 'status' + (type ? ' ' + type : '');
+            element.style.display = text ? 'block' : 'none';
+        }
+
+        function renderSearchResults(items) {
+            if (!Array.isArray(items) || items.length === 0) {
+                searchResults.innerHTML = '<div class="no-results">No results found. Try a different query.</div>';
+                return;
+            }
+
+            const frag = document.createDocumentFragment();
+            items.forEach(item => {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'result-item';
+
+                const title = document.createElement('h3');
+                title.className = 'result-title';
+                const link = document.createElement('a');
+                link.href = item.url;
+                link.target = '_blank';
+                link.rel = 'noopener';
+                link.textContent = item.title || item.url || 'Untitled';
+                title.appendChild(link);
+
+                const url = document.createElement('div');
+                url.className = 'result-url';
+                url.textContent = item.url || '';
+
+                const snippet = document.createElement('div');
+                snippet.className = 'result-snippet';
+                snippet.textContent = item.snippet || '';
+
+                wrapper.appendChild(title);
+                wrapper.appendChild(url);
+                wrapper.appendChild(snippet);
+                frag.appendChild(wrapper);
+            });
+
+            searchResults.innerHTML = '';
+            searchResults.appendChild(frag);
+        }
+
+        function renderEmotionResults(result) {
+            if (!result || result.error) {
+                const error = result?.error || 'Classification failed';
+                classifyResults.innerHTML = `<div class="no-results">Error: ${error}</div>`;
+                return;
+            }
+
+            const psychologicalIcons = {
+                'high_positive_arousal': '😄',
+                'positive_valence': '😊',
+                'high_intensity_state': '🔥',
+                'negative_valence': '😔',
+                'high_engagement': '🎯',
+                'neutral_regulation': '😐',
+                'low_engagement_shutdown': '😶',
+                'mixed_psychological_state': '🎭'
+            };
+
+            let psychologicalHtml = '';
+            if (result.psychological_insights && result.psychological_insights.length > 0) {
+                psychologicalHtml = `
+                    <div style="margin-top: 15px; padding: 12px; background: #f8f9fa; border-radius: 8px; border-left: 4px solid var(--primary);">
+                        <h4 style="margin: 0 0 10px 0; font-size: 14px; font-weight: 600;">🧠 Psychological Insights</h4>
+                        ${result.psychological_insights.map(insight => `
+                            <div style="margin-bottom: 8px; padding: 8px 12px; background: white; border-radius: 6px; border-left: 3px solid var(--primary); font-size: 13px; line-height: 1.4;">
+                                ${insight}
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            let emotionPercentagesHtml = '';
+            if (result.emotion_percentages && Object.keys(result.emotion_percentages).length > 0) {
+                const emotions = Object.entries(result.emotion_percentages)
+                    .sort(([, a], [, b]) => b - a)
+                    .slice(0, 5);
+
+                emotionPercentagesHtml = `
+                    <div style="margin-top: 15px;">
+                        <h4 style="margin: 0 0 15px 0; font-size: 14px; font-weight: 500;">🎭 Emotion Analysis</h4>
+                        ${emotions.map(([emotion, percentage]) => `
+                            <div style="display: flex; align-items: center; margin-bottom: 10px;">
+                                <div style="width: 80px; font-size: 13px; color: var(--muted); text-transform: capitalize;">${emotion}</div>
+                                <div style="flex: 1; height: 8px; background: #e0e0e0; border-radius: 4px; margin: 0 10px; overflow: hidden;">
+                                    <div style="height: 100%; background: var(--primary); border-radius: 4px; width: ${percentage}%;"></div>
+                                </div>
+                                <div style="width: 40px; font-size: 12px; color: var(--muted); text-align: right;">${percentage.toFixed(1)}%</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            let psychologicalProfileHtml = '';
+            if (result.psychological_profile) {
+                const profile = result.psychological_profile;
+                psychologicalProfileHtml = `
+                    <div style="margin-top: 15px; padding: 12px; background: #f8f9fa; border-radius: 8px; border-left: 4px solid var(--primary);">
+                        <h4 style="margin: 0 0 10px 0; font-size: 14px; font-weight: 600;">📊 Psychological Profile</h4>
+                        <div style="margin-bottom: 8px; padding: 8px 12px; background: white; border-radius: 6px; font-size: 13px;">
+                            <strong>Valence:</strong> ${profile.valence.toFixed(2)} (-1=negative, +1=positive)
+                        </div>
+                        <div style="margin-bottom: 8px; padding: 8px 12px; background: white; border-radius: 6px; font-size: 13px;">
+                            <strong>Arousal:</strong> ${profile.arousal.toFixed(2)} (0=calm, 1=intense)
+                        </div>
+                        <div style="margin-bottom: 8px; padding: 8px 12px; background: white; border-radius: 6px; font-size: 13px;">
+                            <strong>Engagement:</strong> ${profile.engagement.toFixed(2)} (-1=disengaged, +1=engaged)
+                        </div>
+                        <div style="padding: 8px 12px; background: white; border-radius: 6px; font-size: 13px;">
+                            <strong>Regulation:</strong> ${profile.regulation.toFixed(2)} (0=active, 1=neutral)
+                        </div>
+                    </div>
+                `;
+            }
+
+            const html = `
+                <div class="emotion-result">
+                    <div class="emotion-header">
+                        <div class="emotion-icon">${psychologicalIcons[result.primary_state] || '😐'}</div>
+                        <div class="emotion-details">
+                            <h3>${result.primary_state.replace(/_/g, ' ').toUpperCase()}</h3>
+                            <p>Confidence: ${(result.confidence * 100).toFixed(1)}% • Tool: ${result.tool}</p>
+                        </div>
+                    </div>
+                    ${emotionPercentagesHtml}
+                    ${psychologicalProfileHtml}
+                    ${psychologicalHtml}
+                </div>
+            `;
+
+            classifyResults.innerHTML = html;
+        }
+
+        function renderExecutionResults(result) {
+            if (!result) {
+                executeResults.innerHTML = '<div class="no-results">No response from server</div>';
+                return;
+            }
+
+            let html = '';
+
+            if (result.output) {
+                html += `<div class="code-output">${escapeHtml(result.output)}</div>`;
+            }
+
+            if (result.error) {
+                html += `<div class="code-output error">Error: ${escapeHtml(result.error)}</div>`;
+            }
+
+            if (result.files && result.files.length > 0) {
+                html += '<div style="margin-top: 15px; padding: 12px; background: #e8f5e8; border-radius: 8px; border: 1px solid #c8e6c9;">';
+                html += '<h4 style="margin: 0 0 10px 0; font-size: 14px; font-weight: 600; color: #2e7d32;">📁 Generated Files</h4>';
+                result.files.forEach(file => {
+                    html += `
+                        <div style="margin-bottom: 8px; padding: 10px; background: white; border-radius: 6px; border-left: 3px solid #4caf50;">
+                            <div style="font-size: 13px; font-weight: 500; margin-bottom: 4px;">${escapeHtml(file.filename)}</div>
+                            <div style="font-size: 12px; color: var(--muted);">Size: ${file.size} bytes</div>
+                            <div style="margin-top: 8px;">
+                                <button onclick="downloadFile('${escapeHtml(file.filename)}', \`${escapeHtml(file.content)}\`)" 
+                                        style="padding: 6px 12px; background: var(--success); color: white; border: none; border-radius: 6px; font-size: 12px; cursor: pointer;">
+                                    Download ${escapeHtml(file.filename)}
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+            }
+
+            if (!result.output && !result.error && (!result.files || result.files.length === 0)) {
+                html = '<div class="no-results">Code executed successfully (no output)</div>';
+            }
+
+            executeResults.innerHTML = html;
+        }
+
+        function downloadFile(filename, content) {
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Search form handler
+        searchForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const query = searchInput.value.trim();
+            if (!query) return;
+
+            setStatus(searchStatus, 'Searching...', 'loading');
+            searchButton.disabled = true;
+            searchResults.innerHTML = '<div class="no-results"><div class="loading-spinner"></div> Searching...</div>';
+
+            try {
+                const response = await fetch(`/search?q=${encodeURIComponent(query)}`);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const data = await response.json();
+                renderSearchResults(data.results);
+                setStatus(searchStatus, `Found ${data.count} result(s) in ${data.search_time.toFixed(2)}s`, 'success');
+            } catch (error) {
+                console.error('Search error:', error);
+                setStatus(searchStatus, 'Search failed. Please try again.', 'error');
+                searchResults.innerHTML = '<div class="no-results">Search failed. Check console for details.</div>';
+            } finally {
+                searchButton.disabled = false;
+            }
+        });
+
+        // Classification form handler
+        classifyForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const text = classifyInput.value.trim();
+            if (!text) return;
+
+            setStatus(classifyStatus, 'Analyzing...', 'loading');
+            classifyButton.disabled = true;
+            classifyResults.innerHTML = '<div class="no-results"><div class="loading-spinner"></div> Analyzing...</div>';
+
+            try {
+                const response = await fetch(`/classify?text=${encodeURIComponent(text)}`);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const data = await response.json();
+                renderEmotionResults(data);
+                setStatus(classifyStatus, 'Analysis complete', 'success');
+            } catch (error) {
+                console.error('Classification error:', error);
+                setStatus(classifyStatus, 'Analysis failed. Please try again.', 'error');
+                classifyResults.innerHTML = '<div class="no-results">Analysis failed. Check console for details.</div>';
+            } finally {
+                classifyButton.disabled = false;
+            }
+        });
+
+        // Execution form handler
+        executeForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const code = codeInput.value.trim();
+            if (!code) return;
+
+            setStatus(executeStatus, 'Executing code...', 'loading');
+            executeButton.disabled = true;
+            executeResults.innerHTML = '<div class="no-results"><div class="loading-spinner"></div> Executing...</div>';
+
+            try {
+                const response = await fetch('/execute', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ code: code })
+                });
+
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const data = await response.json();
+                renderExecutionResults(data);
+
+                if (data.success) {
+                    setStatus(executeStatus, 'Execution completed successfully', 'success');
+                } else {
+                    setStatus(executeStatus, 'Execution failed', 'error');
+                }
+            } catch (error) {
+                console.error('Execution error:', error);
+                setStatus(executeStatus, 'Execution failed. Please try again.', 'error');
+                executeResults.innerHTML = '<div class="no-results">Execution failed. Check console for details.</div>';
+            } finally {
+                executeButton.disabled = false;
+            }
+        });
+        // Humanize Form Handler
+        const humanizeForm = document.getElementById('humanize-form');
+        if (humanizeForm) {
+            humanizeForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const text = document.getElementById('humanize-input').value.trim();
+                const style = document.getElementById('humanize-style').value.trim();
+                const button = document.getElementById('humanize-button');
+                const statusDiv = document.getElementById('humanize-status');
+                const resultsDiv = document.getElementById('humanize-results');
+
+                if (!text) return;
+
+                button.disabled = true;
+                button.textContent = 'Rewriting...';
+                statusDiv.style.display = 'none';
+                resultsDiv.style.display = 'none';
+
+                try {
+                    const response = await fetch('/humanize', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ text, style })
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        statusDiv.innerHTML = `✅ Rewritten in ${data.time} seconds`;
+                        statusDiv.className = 'status success';
+                        statusDiv.style.display = 'block';
+
+                        resultsDiv.innerHTML = `
+                            <div style="margin-bottom: 15px;">
+                                <h4 style="margin: 0 0 5px 0;">Original:</h4>
+                                <div style="padding: 10px; background: #f0f0f0; border-radius: 6px; font-size: 13px; color: #555; white-space: pre-wrap;">${escapeHtml(data.original)}</div>
+                            </div>
+                            <div>
+                                <h4 style="margin: 0 0 5px 0; color: var(--primary);">✨ Humanized Result:</h4>
+                                <div style="padding: 15px; background: #e8f5e9; border: 1px solid #c8e6c9; border-radius: 6px; font-size: 14px; line-height: 1.5; color: #2e7d32; white-space: pre-wrap;">${escapeHtml(data.humanized)}</div>
+                            </div>
+                        `;
+                        resultsDiv.style.display = 'block';
+                    } else {
+                        throw new Error(data.error || 'Humanization failed');
+                    }
+                } catch (error) {
+                    statusDiv.innerHTML = `❌ Error: ${error.message}`;
+                    statusDiv.className = 'status error';
+                    statusDiv.style.display = 'block';
+                } finally {
+                    button.disabled = false;
+                    button.textContent = 'Rewrite Text';
+                }
+            });
+        }
+        // Load system status on page load
+        window.addEventListener('load', async () => {
+            try {
+                const response = await fetch('/status');
+                const data = await response.json();
+                console.log('System status:', data);
+            } catch (error) {
+                console.error('Failed to load system status:', error);
+            }
+        });
+    </script>
+</body>
+
+</html>
